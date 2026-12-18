@@ -21,6 +21,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlig
 input{font:inherit}
 .dc-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
 .dc-scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion: reduce){.hdr-anim{transition:none !important}}
 noscript{display:block;padding:24px;font-family:sans-serif}
 </style>
 </head>
@@ -30,13 +31,19 @@ noscript{display:block;padding:24px;font-family:sans-serif}
 <template id="tpl"><div style="width: 100%; height: 100%; max-width: 560px; margin: 0 auto; position: relative; overflow: hidden; background: #FFE14D; font-family: 'Space Grotesk', sans-serif">
 <sc-if value="{{isCatalog}}" hint-placeholder-val="{{ true }}">
 <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
-<div style="padding: 22px 20px 12px; display: flex; flex-direction: column; gap: 14px; flex-shrink: 0">
+<div style="padding: 22px 20px 12px; display: flex; flex-direction: column; flex-shrink: 0">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <span style="font-weight: 700; font-size: 13px; color: #111111; border: 2.5px solid #111111; border-radius: 999px; padding: 5px 12px; background: #FFFFFF">CASA NOVA ★ COMPRA #1</span>
 <button onClick="{{newProduct}}" style="height: 46px; padding: 0 14px; border: 3px solid #111111; border-radius: 14px; background: #FF7A59; box-shadow: 3px 3px 0 #111111; color: #111111; font-weight: 700; font-size: 15px; white-space: nowrap">+ NOVO</button>
 </div>
+<div class="hdr-anim" aria-hidden="{{heroHidden}}" style="display: grid; grid-template-rows: {{heroRows}}; transition: grid-template-rows 0.32s ease">
+<div style="min-height: 0; overflow: hidden">
+<div class="hdr-anim" style="padding: 14px 5px 5px 0; display: flex; flex-direction: column; gap: 14px; opacity: {{heroOpacity}}; transform: {{heroTransform}}; transform-origin: top left; visibility: {{heroVis}}; transition: opacity 0.22s ease, transform 0.32s ease, visibility 0.32s">
 <h1 style="margin: 0; font-size: 40px; font-weight: 700; line-height: 0.95; color: #111111; letter-spacing: -0.03em">BORA PRO<br>MERCADO!</h1>
 <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 3px solid #111111; box-shadow: 4px 4px 0 #111111; border-radius: 14px; height: 50px; padding: 0 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="width: 20px; height: 20px; flex-shrink: 0"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar produto</span><input value="{{query}}" onChange="{{onQuery}}" placeholder="Procura aí: feijão, balde…" style="border: none; outline: none; background: transparent; flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: #111111"></label>
+</div>
+</div>
+</div>
 </div>
 <div class="dc-scroll" style="display: flex; gap: 8px; overflow-x: auto; padding: 6px 20px 16px; flex-shrink: 0">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="10">
@@ -44,7 +51,7 @@ noscript{display:block;padding:24px;font-family:sans-serif}
 <sc-if value="{{c.off}}" hint-placeholder-val="{{ true }}"><button aria-pressed="false" onClick="{{c.pick}}" style="flex-shrink: 0; white-space: nowrap; height: 40px; padding: 0 14px; border-radius: 999px; border: 2.5px solid #111111; background: #FFFFFF; color: #111111; font-weight: 700; font-size: 14px">{{c.label}}</button></sc-if>
 </sc-for>
 </div>
-<div class="dc-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 24px calc(120px + env(safe-area-inset-bottom, 0px)) 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; align-content: start">
+<div class="dc-scroll" ref="{{gridRef}}" onScroll="{{onGridScroll}}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 24px calc(120px + env(safe-area-inset-bottom, 0px)) 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; align-content: start">
 <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
 <div style="background: #FFFFFF; border: 3px solid #111111; border-radius: 18px; box-shadow: 5px 5px 0 #111111; padding: 10px; display: flex; flex-direction: column; gap: 7px; position: relative">
 <button onClick="{{it.edit}}" aria-label="Personalizar {{it.name}}" style="position: absolute; top: -10px; right: -10px; width: 44px; height: 44px; border-radius: 999px; border: 2.5px solid #111111; background: #FFFFFF; box-shadow: 2px 2px 0 #111111; display: flex; align-items: center; justify-content: center; z-index: 2"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 18px; height: 18px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
@@ -665,6 +672,7 @@ class Component extends DCLogic {
     const cat = st.cat || 'Todos';
     const query = st.query || '';
     const lq = st.lq || '';
+    const collapsed = !!st.collapsed;
     const sh = this.sheetOf(st);
     const form = this.formOf(st, d);
     const all = this.all(d);
@@ -771,7 +779,20 @@ class Component extends DCLogic {
       catalogCount: all.length,
       listTabSub: listed.length ? (pending.length ? pending.length + ' faltam' : 'tudo pego!') : 'vazia',
       query: query, onQuery: (e) => this.setState({ query: e.target.value }),
-      cats: CATS.map((c) => ({ label: c, on: c === cat, off: c !== cat, pick: () => this.setState({ cat: c }) })),
+      cats: CATS.map((c) => ({ label: c, on: c === cat, off: c !== cat, pick: () => { if (this.grid) this.grid.scrollTop = 0; this.setState({ cat: c, collapsed: false }); } })),
+      gridRef: this.gridRef || (this.gridRef = (el) => { this.grid = el; }),
+      onGridScroll: this.onGridScroll || (this.onGridScroll = (e) => {
+        const el = e.currentTarget || e.target;
+        const top = el.scrollTop;
+        const isCollapsed = !!(this.state && this.state.collapsed);
+        if (!isCollapsed && top > 60 && el.scrollHeight - el.clientHeight > 260) this.setState({ collapsed: true });
+        else if (isCollapsed && top < 8) this.setState({ collapsed: false });
+      }),
+      heroRows: collapsed ? '0fr' : '1fr',
+      heroOpacity: collapsed ? 0 : 1,
+      heroTransform: collapsed ? 'translateY(-14px) scale(0.92)' : 'none',
+      heroVis: collapsed ? 'hidden' : 'visible',
+      heroHidden: collapsed ? 'true' : 'false',
       items: items, noResults: items.length === 0,
       newProduct: () => this.setState({ form: this.newForm('', screen === 'list') }),
       createFromQuery: () => this.setState({ form: this.newForm(query.trim(), false) }),
