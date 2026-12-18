@@ -1,0 +1,8 @@
+{
+  "appId": "app.borapromercado.compras",
+  "appName": "Bora pro Mercado",
+  "webDir": "www",
+  "backgroundColor": "#FFE14D",
+  "android": { "backgroundColor": "#FFE14D" },
+  "ios": { "backgroundColor": "#FFE14D", "contentInset": "never" }
+}
